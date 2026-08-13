@@ -11,7 +11,7 @@ from langchain_core.tools import tool
 from langgraph.prebuilt import create_react_agent
 import edge_tts
 import tempfile
-
+from streamlit_pdf_viewer import pdf_viewer
 # Suppress LangGraph deprecation warnings to keep the terminal clean
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 warnings.filterwarnings("ignore", message=".*LangGraphDeprecatedSinceV10.*")
@@ -316,11 +316,11 @@ if audio_value:
                     
              
                     # 3. Display PDF Resume & Native Download Button
+                    # 3. Display PDF Resume & Native Download Button
                     if show_resume:
                         try:
                             with open("Aditya_Kumar_Gupta_AI_Engineer_Resume.pdf", "rb") as f:
                                 pdf_bytes = f.read()
-                                base64_pdf = base64.b64encode(pdf_bytes).decode('utf-8')
                             
                             # Use Streamlit's native, highly secure download button
                             st.download_button(
@@ -331,9 +331,9 @@ if audio_value:
                                 type="primary"
                             )
                             
-                            # Use <embed> instead of <iframe> to bypass Chrome's CSP block
-                            pdf_display = f'<embed src="data:application/pdf;base64,{base64_pdf}" width="100%" height="800" type="application/pdf" style="border: 2px solid #00e5ff; border-radius: 8px; margin-top: 15px;">'
-                            st.markdown(pdf_display, unsafe_allow_html=True)
+                            # Use the bulletproof PDF viewer component
+                            st.markdown("<br>", unsafe_allow_html=True)
+                            pdf_viewer(input=pdf_bytes, width=700)
                             
                         except FileNotFoundError:
                             st.error("Error: Could not locate 'Aditya_Kumar_Gupta_AI_Engineer_Resume.pdf'. Please ensure the file name matches exactly.")

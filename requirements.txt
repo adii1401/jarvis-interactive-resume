@@ -6,3 +6,4 @@ langchain-groq
 langgraph
 edge-tts
 python-dotenv
+streamlit-pdf-viewer
