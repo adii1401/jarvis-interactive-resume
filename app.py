@@ -44,13 +44,13 @@ st.markdown("""
     header {visibility: hidden;}
     footer {visibility: hidden;}
     
-    /* Centralize and enlarge the audio input button */
+    /* Centralize and greatly enlarge the audio input button for Desktop */
     div[data-testid="stAudioInput"] {
         margin: 0 auto !important;
-        transform: scale(1.2);
+        transform: scale(1.6);
         transform-origin: top center;
-        padding-bottom: 25px;
-        max-width: 300px; /* Ensures it doesn't stretch weirdly on phones */
+        padding-bottom: 45px;
+        max-width: 300px;
     }
     
     /* Iron Man Arc Reactor Animation */
@@ -141,7 +141,8 @@ st.markdown("""
             margin: 0px auto 0px auto;
         }
         div[data-testid="stAudioInput"] {
-            transform: scale(1.0); /* Prevents the mic from being too massive on phones */
+            transform: scale(1.3);
+            padding-bottom: 30px;
         }
     }
 </style>
@@ -357,7 +358,7 @@ if audio_value:
                                 type="primary"
                             )
                             
-                            # Use the bulletproof PDF viewer component (removed width for mobile responsiveness)
+                            # Use the bulletproof PDF viewer component (fully responsive)
                             st.markdown("<br>", unsafe_allow_html=True)
                             pdf_viewer(input=pdf_bytes)
                             
