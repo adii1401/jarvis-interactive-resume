@@ -12,6 +12,7 @@ from langgraph.prebuilt import create_react_agent
 import edge_tts
 import tempfile
 from streamlit_pdf_viewer import pdf_viewer
+
 # Suppress LangGraph deprecation warnings to keep the terminal clean
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 warnings.filterwarnings("ignore", message=".*LangGraphDeprecatedSinceV10.*")
@@ -19,8 +20,17 @@ warnings.filterwarnings("ignore", message=".*LangGraphDeprecatedSinceV10.*")
 # Load environment variables
 load_dotenv()
 
+# Safely extract the API key whether running locally or on Streamlit Cloud
+try:
+    groq_api_key = st.secrets["GROQ_API_KEY"]
+except (KeyError, FileNotFoundError):
+    groq_api_key = os.environ.get("GROQ_API_KEY")
+
+# Set the key in the environment so LangChain/ChatGroq can find it automatically
+os.environ["GROQ_API_KEY"] = groq_api_key
+
 # Initialize Groq client
-groq_client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
+groq_client = Groq(api_key=groq_api_key)
 
 # ==========================================
 # PHASE 1: IRON MAN UI & CSS CONFIGURATION
@@ -40,6 +50,7 @@ st.markdown("""
         transform: scale(1.2);
         transform-origin: top center;
         padding-bottom: 25px;
+        max-width: 300px; /* Ensures it doesn't stretch weirdly on phones */
     }
     
     /* Iron Man Arc Reactor Animation */
@@ -112,6 +123,26 @@ st.markdown("""
         margin-top: -10px;
         margin-bottom: 30px;
         letter-spacing: 3px;
+    }
+
+    /* MOBILE RESPONSIVENESS */
+    @media (max-width: 768px) {
+        .jarvis-title {
+            font-size: 2.2rem;
+            letter-spacing: 2px;
+        }
+        .jarvis-subtitle {
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+        .arc-reactor {
+            transform: scale(0.7);
+            margin: 0px auto 0px auto;
+        }
+        div[data-testid="stAudioInput"] {
+            transform: scale(1.0); /* Prevents the mic from being too massive on phones */
+        }
     }
 </style>
 """, unsafe_allow_html=True)
@@ -227,13 +258,10 @@ if "messages" not in st.session_state:
         }
     ]
 
-# Layout: Center the Microphone Button cleanly
+# Layout: The CSS handles centering automatically, so no columns are needed.
 st.write("")
-mic_col1, mic_col2, mic_col3 = st.columns([1, 2, 1])
-
-with mic_col2:
-    mic_prompt = "Say 'Activate Jarvis' to boot system" if not st.session_state.is_active else "Command J.A.R.V.I.S."
-    audio_value = st.audio_input(mic_prompt, key="jarvis_mic_input")
+mic_prompt = "Say 'Activate Jarvis' to boot system" if not st.session_state.is_active else "Command J.A.R.V.I.S."
+audio_value = st.audio_input(mic_prompt, key="jarvis_mic_input")
 
 st.divider()
 
@@ -314,8 +342,6 @@ if audio_value:
                     st.markdown(final_answer)
                     st.session_state.messages.append({"role": "assistant", "content": final_answer})
                     
-             
-                    # 3. Display PDF Resume & Native Download Button
                     # 3. Display PDF Resume & Native Download Button
                     if show_resume:
                         try:
@@ -331,12 +357,13 @@ if audio_value:
                                 type="primary"
                             )
                             
-                            # Use the bulletproof PDF viewer component
+                            # Use the bulletproof PDF viewer component (removed width for mobile responsiveness)
                             st.markdown("<br>", unsafe_allow_html=True)
-                            pdf_viewer(input=pdf_bytes, width=700)
+                            pdf_viewer(input=pdf_bytes)
                             
                         except FileNotFoundError:
                             st.error("Error: Could not locate 'Aditya_Kumar_Gupta_AI_Engineer_Resume.pdf'. Please ensure the file name matches exactly.")
+                    
                     # Neural Text-to-Speech Output
                     try:
                         with tempfile.NamedTemporaryFile(delete=False, suffix=".mp3") as fp:
