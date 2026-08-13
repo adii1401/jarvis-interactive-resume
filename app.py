@@ -314,28 +314,29 @@ if audio_value:
                     st.markdown(final_answer)
                     st.session_state.messages.append({"role": "assistant", "content": final_answer})
                     
-                    # 3. Display PDF Resume & "New Tab" Download Button
+             
+                    # 3. Display PDF Resume & Native Download Button
                     if show_resume:
                         try:
                             with open("Aditya_Kumar_Gupta_AI_Engineer_Resume.pdf", "rb") as f:
                                 pdf_bytes = f.read()
                                 base64_pdf = base64.b64encode(pdf_bytes).decode('utf-8')
                             
-                            # Create a glowing button to open/download in a new tab
-                            pdf_link = f'''
-                            <a href="data:application/pdf;base64,{base64_pdf}" download="Aditya_Kumar_Gupta_Resume.pdf" target="_blank" style="display: inline-block; padding: 12px 24px; background-color: #00e5ff; color: #000; text-decoration: none; border-radius: 8px; font-weight: bold; margin-bottom: 20px; box-shadow: 0 0 10px #00e5ff;">
-                                📄 Open Resume in New Tab / Download
-                            </a>
-                            '''
-                            st.markdown(pdf_link, unsafe_allow_html=True)
+                            # Use Streamlit's native, highly secure download button
+                            st.download_button(
+                                label="📄 Download Resume (PDF)",
+                                data=pdf_bytes,
+                                file_name="Aditya_Kumar_Gupta_Resume.pdf",
+                                mime="application/pdf",
+                                type="primary"
+                            )
                             
-                            # Display the embedded viewer
-                            pdf_display = f'<iframe src="data:application/pdf;base64,{base64_pdf}" width="100%" height="800" type="application/pdf" style="border: 2px solid #00e5ff; border-radius: 8px;"></iframe>'
+                            # Use <embed> instead of <iframe> to bypass Chrome's CSP block
+                            pdf_display = f'<embed src="data:application/pdf;base64,{base64_pdf}" width="100%" height="800" type="application/pdf" style="border: 2px solid #00e5ff; border-radius: 8px; margin-top: 15px;">'
                             st.markdown(pdf_display, unsafe_allow_html=True)
                             
                         except FileNotFoundError:
                             st.error("Error: Could not locate 'Aditya_Kumar_Gupta_AI_Engineer_Resume.pdf'. Please ensure the file name matches exactly.")
-                    
                     # Neural Text-to-Speech Output
                     try:
                         with tempfile.NamedTemporaryFile(delete=False, suffix=".mp3") as fp:
